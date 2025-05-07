@@ -9,7 +9,7 @@ import {
   Image,
   Alert,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import BottomNav from "../components/BottomNav";
 
 export default function CalendarScreen({ navigation }) {
   const currentYear = 2025;
@@ -25,15 +25,19 @@ export default function CalendarScreen({ navigation }) {
   );
 
   const handleYearPress = (year) => {
-    Alert.alert("Year updated", `Showing rooms in ${year}`, [
-      {
-        text: "OK",
-        onPress: () =>
-          navigation.navigate("Menu", {
-            selectedYear: parseInt(year),
-          }),
-      },
-    ]);
+    Alert.alert(
+      "Year set",
+      `Year set to ${year}-${(parseInt(year) + 1).toString().slice(-2)}`,
+      [
+        {
+          text: "OK",
+          onPress: () =>
+            navigation.navigate("Menu", {
+              selectedYear: parseInt(year),
+            }),
+        },
+      ]
+    );
   };
 
   return (
@@ -42,7 +46,6 @@ export default function CalendarScreen({ navigation }) {
         <Image source={require("../assets/Logo.png")} style={styles.logo} />
         <Text style={styles.headerTitle}>Calendar</Text>
       </View>
-
       <FlatList
         data={formattedYears}
         keyExtractor={(item) => item}
@@ -56,27 +59,7 @@ export default function CalendarScreen({ navigation }) {
           </TouchableOpacity>
         )}
       />
-
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => navigation.navigate("Menu")}
-        >
-          <Ionicons name="home" size={24} color="#333" />
-          <Text style={styles.navLabel}>Home</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => navigation.navigate("Calendar")}
-        >
-          <Ionicons name="calendar" size={24} color="#333" />
-          <Text style={styles.navLabel}>Calendar</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.navItem}>
-          <Ionicons name="person" size={24} color="#333" />
-          <Text style={styles.navLabel}>Profile</Text>
-        </TouchableOpacity>
-      </View>
+      <BottomNav />
     </SafeAreaView>
   );
 }
@@ -119,21 +102,5 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 20,
     fontWeight: "bold",
-  },
-  bottomBar: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingVertical: 10,
-    borderTopWidth: 1,
-    borderColor: "#ccc",
-    backgroundColor: "#fff",
-  },
-  navItem: {
-    alignItems: "center",
-  },
-  navLabel: {
-    fontSize: 12,
-    color: "#333",
-    marginTop: 2,
   },
 });
