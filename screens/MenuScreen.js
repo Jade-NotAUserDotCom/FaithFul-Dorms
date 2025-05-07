@@ -1,163 +1,178 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
   FlatList,
   Button,
   Modal,
+  Image,
   StyleSheet,
-  Alert,
+  TouchableOpacity,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useFocusEffect } from "@react-navigation/native";
+import roomsData from "../data/rooms";
 import BottomNav from "../components/BottomNav";
 
-const MenuScreen = ({ navigation }) => {
-  const [rooms, setRooms] = useState([]);
+const CURRENT_YEAR = new Date().getFullYear();
+
+export default function MenuScreen({ navigation, route }) {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const [loggedInUser, setLoggedInUser] = useState(null);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [currentUser, setCurrentUser] = useState(null);
+  const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR);
+  const [rooms, setRooms] = useState([]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      loadData();
-    }, [])
-  );
+  useEffect(() => {
+    const loadUser = async () => {
+      const userData = await AsyncStorage.getItem("currentUser");
+      if (userData) setCurrentUser(JSON.parse(userData));
+    };
 
-  const loadData = async () => {
-    try {
-      const storedRooms = await AsyncStorage.getItem("rooms");
-      const storedUser = await AsyncStorage.getItem("loggedInUser");
-      const storedYear = await AsyncStorage.getItem("selectedYear");
-      if (storedRooms) setRooms(JSON.parse(storedRooms));
-      if (storedUser) setLoggedInUser(JSON.parse(storedUser));
-      if (storedYear) setSelectedYear(parseInt(storedYear));
-    } catch (error) {
-      console.error("Error loading data:", error);
+    loadUser();
+    setRooms(roomsData);
+  }, []);
+
+  useEffect(() => {
+    if (route.params?.year) {
+      setSelectedYear(route.params.year);
     }
-  };
+  }, [route.params?.year]);
 
-  const handleRent = async () => {
-    if (!selectedRoom || !loggedInUser) return;
-
+  const handleRent = (roomId) => {
     const updatedRooms = rooms.map((room) => {
-      if (room.id === selectedRoom.id) {
-        const updatedRented = {
-          ...(room.rented || {}),
-          [selectedYear]: {
-            by: loggedInUser.email,
-            name: loggedInUser.name,
+      if (room.id === roomId) {
+        return {
+          ...room,
+          rented: {
+            ...room.rented,
+            [selectedYear]: currentUser.email,
           },
         };
-        return { ...room, rented: updatedRented };
       }
       return room;
     });
 
-    await AsyncStorage.setItem("rooms", JSON.stringify(updatedRooms));
     setRooms(updatedRooms);
     setModalVisible(false);
   };
 
-  const openModal = (room) => {
-    setSelectedRoom(room);
-    setModalVisible(true);
-  };
-
-  const getRentStatus = (room) => {
-    const yearData = room.rented?.[selectedYear];
-    if (yearData?.by === loggedInUser?.email) {
-      return "You have rented this room";
-    } else if (yearData?.by) {
-      return `Someone has rented this room (${yearData.name})`;
-    } else if (
-      rooms.some((r) => r.rented?.[selectedYear]?.by === loggedInUser?.email)
-    ) {
-      return "You have a room rented already";
-    }
-    return "Rent";
-  };
-
-  const isRentButtonDisabled = (room) => {
-    const currentYearData = room.rented?.[selectedYear];
-    const isRoomRented = currentYearData?.by;
-    const userAlreadyRented = rooms.some(
-      (r) => r.rented?.[selectedYear]?.by === loggedInUser?.email
+  const isRoomRentedByUser = () => {
+    return rooms.some(
+      (room) => room.rented[selectedYear] === currentUser?.email
     );
-
-    if (!isRoomRented && !userAlreadyRented) return false;
-    if (isRoomRented && isRoomRented === loggedInUser?.email) return false;
-    return true;
   };
 
-  const renderItem = ({ item }) => (
-    <View style={styles.card}>
-      <Text style={styles.roomName}>{item.name}</Text>
-      <Button
-        title={getRentStatus(item)}
-        onPress={() => openModal(item)}
-        disabled={isRentButtonDisabled(item)}
-      />
-    </View>
-  );
+  const renderRoom = ({ item }) => {
+    const isRented = item.rented[selectedYear];
+    const userHasRented = isRoomRentedByUser();
+    const isRentedByUser = isRented === currentUser?.email;
+
+    let rentButtonText = "Rent";
+    if (isRented && !isRentedByUser)
+      rentButtonText = "Someone has rented this room";
+    if (!isRented && userHasRented && !isRentedByUser)
+      rentButtonText = "You have a room rented already";
+    if (isRentedByUser) rentButtonText = "You rented this room";
+
+    return (
+      <View style={styles.roomCard}>
+        <Text style={styles.roomTitle}>{item.name}</Text>
+        <Text style={styles.roomPrice}>${item.price} / night</Text>
+        <Button
+          title="More"
+          onPress={() => {
+            setSelectedRoom({ ...item, rentButtonText });
+            setModalVisible(true);
+          }}
+        />
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Available Rooms for {selectedYear}</Text>
+      <Text style={styles.yearText}>Rooms for {selectedYear}</Text>
       <FlatList
         data={rooms}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={renderItem}
+        renderItem={renderRoom}
+        contentContainerStyle={{ paddingBottom: 100 }}
       />
-      <Modal visible={modalVisible} animationType="slide" transparent={true}>
-        <View style={styles.modalContainer}>
-          <View style={styles.modalContent}>
-            <Text>Confirm rental of {selectedRoom?.name}?</Text>
-            <View style={styles.modalButtons}>
-              <Button title="Cancel" onPress={() => setModalVisible(false)} />
-              <Button title="Confirm" onPress={handleRent} />
-            </View>
+
+      {selectedRoom && (
+        <Modal visible={modalVisible} animationType="slide" transparent>
+          <View style={styles.modalView}>
+            <Image
+              source={{ uri: selectedRoom.image }}
+              style={styles.modalImage}
+            />
+            <Text style={styles.modalTitle}>{selectedRoom.name}</Text>
+            <Text style={styles.modalDetails}>{selectedRoom.details}</Text>
+            <Text style={styles.modalPrice}>${selectedRoom.price} / night</Text>
+
+            {selectedRoom.rentButtonText === "Rent" ? (
+              <Button
+                title="Rent"
+                onPress={() => handleRent(selectedRoom.id)}
+              />
+            ) : (
+              <Text style={styles.disabledText}>
+                {selectedRoom.rentButtonText}
+              </Text>
+            )}
+
+            <TouchableOpacity
+              onPress={() => setModalVisible(false)}
+              style={styles.closeButton}
+            >
+              <Text style={styles.closeButtonText}>Close</Text>
+            </TouchableOpacity>
           </View>
-        </View>
-      </Modal>
+        </Modal>
+      )}
+
       <BottomNav navigation={navigation} />
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: "#fff" },
-  header: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 16,
-    textAlign: "center",
-  },
-  card: {
-    marginBottom: 12,
+  yearText: { fontSize: 20, fontWeight: "bold", marginBottom: 10 },
+  roomCard: {
+    backgroundColor: "#eee",
     padding: 16,
-    backgroundColor: "#f0f0f0",
-    borderRadius: 8,
+    marginBottom: 10,
+    borderRadius: 10,
   },
-  roomName: { fontSize: 16, fontWeight: "bold", marginBottom: 8 },
-  modalContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-  },
-  modalContent: {
-    width: "80%",
-    padding: 20,
+  roomTitle: { fontSize: 18, fontWeight: "bold" },
+  roomPrice: { fontSize: 16, color: "green", marginBottom: 8 },
+  modalView: {
     backgroundColor: "white",
-    borderRadius: 8,
+    margin: 20,
+    padding: 20,
+    borderRadius: 15,
+    elevation: 5,
+    alignItems: "center",
+    flex: 1,
+    marginTop: 100,
+    marginBottom: 100,
   },
-  modalButtons: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 16,
+  modalTitle: { fontSize: 22, fontWeight: "bold", marginVertical: 10 },
+  modalDetails: { fontSize: 16, marginVertical: 10, textAlign: "center" },
+  modalPrice: { fontSize: 18, color: "green", marginVertical: 5 },
+  modalImage: { width: "100%", height: 200, borderRadius: 10 },
+  disabledText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: "gray",
+    fontStyle: "italic",
   },
+  closeButton: {
+    marginTop: 20,
+    padding: 10,
+    backgroundColor: "#222",
+    borderRadius: 10,
+  },
+  closeButtonText: { color: "white" },
 });
-
-export default MenuScreen;
