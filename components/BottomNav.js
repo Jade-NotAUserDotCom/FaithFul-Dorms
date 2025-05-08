@@ -1,53 +1,63 @@
-// components/BottomNav.js
 import React from "react";
-import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
-const BottomNav = () => {
+export default function BottomNav() {
   const navigation = useNavigation();
+  const route = useRoute();
 
   return (
-    <View style={styles.bottomBar}>
+    <View style={styles.container}>
       <TouchableOpacity
-        style={styles.navItem}
         onPress={() => navigation.navigate("Menu")}
+        style={styles.icon}
       >
-        <Ionicons name="home" size={24} color="#333" />
-        <Text style={styles.navLabel}>Home</Text>
+        <Ionicons
+          name="home"
+          size={32}
+          color={route.name === "Menu" ? "#007bff" : "#ccc"}
+        />
       </TouchableOpacity>
+
       <TouchableOpacity
-        style={styles.navItem}
         onPress={() => navigation.navigate("Calendar")}
+        style={styles.icon}
       >
-        <Ionicons name="calendar" size={24} color="#333" />
-        <Text style={styles.navLabel}>Calendar</Text>
+        <Ionicons
+          name="calendar"
+          size={32}
+          color={route.name === "Calendar" ? "#007bff" : "#ccc"}
+        />
       </TouchableOpacity>
-      <TouchableOpacity style={styles.navItem}>
-        <Ionicons name="person" size={24} color="#333" />
-        <Text style={styles.navLabel}>Profile</Text>
+
+      <TouchableOpacity
+        onPress={() => navigation.navigate("Profile")}
+        style={styles.icon}
+      >
+        <Ionicons
+          name="person-circle"
+          size={32}
+          color={route.name === "Profile" ? "#007bff" : "#ccc"}
+        />
       </TouchableOpacity>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  bottomBar: {
+  container: {
     flexDirection: "row",
     justifyContent: "space-around",
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderColor: "#ccc",
+    borderTopColor: "#ccc",
     backgroundColor: "#fff",
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
   },
-  navItem: {
+  icon: {
     alignItems: "center",
   },
-  navLabel: {
-    fontSize: 12,
-    color: "#333",
-    marginTop: 2,
-  },
 });
-
-export default BottomNav;

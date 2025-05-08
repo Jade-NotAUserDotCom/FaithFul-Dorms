@@ -1,6 +1,6 @@
 export const sampleAccounts = [
   {
-    name: "Person 1",
+    name: "Jade",
     email: "jade@example.com",
     password: "password1",
     admin: false,

@@ -7,7 +7,6 @@ import {
   SafeAreaView,
   TouchableOpacity,
   Image,
-  Alert,
 } from "react-native";
 import BottomNav from "../components/BottomNav";
 
@@ -25,19 +24,9 @@ export default function CalendarScreen({ navigation }) {
   );
 
   const handleYearPress = (year) => {
-    Alert.alert(
-      "Year set",
-      `Year set to ${year}-${(parseInt(year) + 1).toString().slice(-2)}`,
-      [
-        {
-          text: "OK",
-          onPress: () =>
-            navigation.navigate("Menu", {
-              selectedYear: parseInt(year),
-            }),
-        },
-      ]
-    );
+    navigation.navigate("Menu", {
+      selectedYear: parseInt(year), // Pass the selected year to Menu
+    });
   };
 
   return (
@@ -46,6 +35,7 @@ export default function CalendarScreen({ navigation }) {
         <Image source={require("../assets/Logo.png")} style={styles.logo} />
         <Text style={styles.headerTitle}>Calendar</Text>
       </View>
+
       <FlatList
         data={formattedYears}
         keyExtractor={(item) => item}
@@ -59,7 +49,8 @@ export default function CalendarScreen({ navigation }) {
           </TouchableOpacity>
         )}
       />
-      <BottomNav />
+
+      <BottomNav navigation={navigation} />
     </SafeAreaView>
   );
 }

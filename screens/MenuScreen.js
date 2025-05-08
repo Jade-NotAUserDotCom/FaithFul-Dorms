@@ -10,7 +10,7 @@ import {
   Image,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { rooms as initialRooms } from "../data/rooms";
+import { rooms as roomsData } from "../data/rooms";
 import BottomNav from "../components/BottomNav";
 
 export default function MenuScreen({ navigation, route }) {
@@ -25,24 +25,16 @@ export default function MenuScreen({ navigation, route }) {
       const user = await AsyncStorage.getItem("loggedInUser");
       if (user) setUserEmail(JSON.parse(user).email);
 
-      try {
-        const storedRooms = await AsyncStorage.getItem("roomsData");
-        if (storedRooms && storedRooms !== "undefined") {
-          const parsedRooms = JSON.parse(storedRooms);
-          setRooms(parsedRooms);
-        } else {
-          await AsyncStorage.setItem("roomsData", JSON.stringify(initialRooms));
-          setRooms(initialRooms);
-        }
-      } catch (error) {
-        console.error("Failed to load rooms:", error);
-        await AsyncStorage.setItem("roomsData", JSON.stringify(initialRooms));
-        setRooms(initialRooms);
+      const storedRooms = await AsyncStorage.getItem("roomsData");
+      if (storedRooms) {
+        setRooms(JSON.parse(storedRooms));
+      } else {
+        await AsyncStorage.setItem("roomsData", JSON.stringify(roomsData));
+        setRooms(roomsData);
       }
     };
-
     fetchUserAndRooms();
-  }, []);
+  }, [route.params?.selectedYear]); // ✅ Re-run when year changes
 
   const handleRent = async () => {
     const updatedRooms = rooms.map((room) => {
@@ -52,7 +44,6 @@ export default function MenuScreen({ navigation, route }) {
       }
       return room;
     });
-
     setRooms(updatedRooms);
     await AsyncStorage.setItem("roomsData", JSON.stringify(updatedRooms));
     setModalVisible(false);
@@ -97,7 +88,9 @@ export default function MenuScreen({ navigation, route }) {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
         <Image source={require("../assets/Logo.png")} style={styles.logo} />
-        <Text style={styles.headerTitle}>Rooms</Text>
+        <Text style={styles.headerTitle}>
+          Rooms - {selectedYear}({(selectedYear + 1).toString().slice(-2)})
+        </Text>
       </View>
 
       <FlatList
@@ -111,10 +104,6 @@ export default function MenuScreen({ navigation, route }) {
         <Modal animationType="slide" transparent={true} visible={modalVisible}>
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
-              <Image
-                source={{ uri: selectedRoom.image }}
-                style={{ width: 250, height: 150, marginBottom: 10 }}
-              />
               <Text style={styles.modalTitle}>{selectedRoom.name}</Text>
               <Text style={styles.modalDetail}>${selectedRoom.price}.00</Text>
               <Text style={styles.modalDetail}>{selectedRoom.details}</Text>
@@ -193,7 +182,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalTitle: { fontSize: 20, fontWeight: "bold", marginBottom: 10 },
-  modalDetail: { fontSize: 16, marginBottom: 10, textAlign: "center" },
+  modalDetail: { fontSize: 16, marginBottom: 10 },
   rentButton: {
     marginTop: 20,
     backgroundColor: "#28a745",
