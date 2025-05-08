@@ -3,14 +3,14 @@ import { View, TouchableOpacity, StyleSheet } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function BottomNav() {
+export default function BottomNav({ user }) {
   const navigation = useNavigation();
   const route = useRoute();
 
   return (
     <View style={styles.container}>
       <TouchableOpacity
-        onPress={() => navigation.navigate("Menu")}
+        onPress={() => navigation.navigate("Menu", { user })}
         style={styles.icon}
       >
         <Ionicons
@@ -21,7 +21,7 @@ export default function BottomNav() {
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={() => navigation.navigate("Calendar")}
+        onPress={() => navigation.navigate("Calendar", { user })}
         style={styles.icon}
       >
         <Ionicons
@@ -32,7 +32,7 @@ export default function BottomNav() {
       </TouchableOpacity>
 
       <TouchableOpacity
-        onPress={() => navigation.navigate("Profile")}
+        onPress={() => navigation.navigate("Profile", { user })}
         style={styles.icon}
       >
         <Ionicons

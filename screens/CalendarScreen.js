@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Image,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import BottomNav from "../components/BottomNav";
 
 export default function CalendarScreen({ navigation }) {
@@ -18,14 +19,25 @@ export default function CalendarScreen({ navigation }) {
     currentYear + 2,
     currentYear + 3,
   ];
-
   const formattedYears = years.map(
     (year) => `${year}-${(year + 1).toString().slice(-2)}`
   );
 
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const storedUser = await AsyncStorage.getItem("loggedInUser");
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      }
+    };
+    loadUser();
+  }, []);
+
   const handleYearPress = (year) => {
     navigation.navigate("Menu", {
-      selectedYear: parseInt(year), // Pass the selected year to Menu
+      selectedYear: parseInt(year),
     });
   };
 
@@ -50,7 +62,7 @@ export default function CalendarScreen({ navigation }) {
         )}
       />
 
-      <BottomNav navigation={navigation} />
+      <BottomNav user={user} />
     </SafeAreaView>
   );
 }

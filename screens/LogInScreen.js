@@ -9,6 +9,7 @@ import {
   Modal,
   Image,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { sampleAccounts } from "../data/sampleAccounts";
 
 export default function LoginScreen({ navigation }) {
@@ -16,12 +17,13 @@ export default function LoginScreen({ navigation }) {
   const [password, setPassword] = useState("");
   const [showErrorModal, setShowErrorModal] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const matchedUser = sampleAccounts.find(
       (acc) => acc.email === email && acc.password === password
     );
 
     if (matchedUser) {
+      await AsyncStorage.setItem("loggedInUser", JSON.stringify(matchedUser));
       navigation.navigate("Menu", { user: matchedUser });
     } else {
       setShowErrorModal(true);

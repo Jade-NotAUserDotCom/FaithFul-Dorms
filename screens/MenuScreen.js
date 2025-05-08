@@ -17,13 +17,18 @@ export default function MenuScreen({ navigation, route }) {
   const selectedYear = route.params?.selectedYear || 2025;
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState(null);
+  const [user, setUser] = useState(null);
   const [userEmail, setUserEmail] = useState(null);
   const [rooms, setRooms] = useState([]);
 
   useEffect(() => {
     const fetchUserAndRooms = async () => {
-      const user = await AsyncStorage.getItem("loggedInUser");
-      if (user) setUserEmail(JSON.parse(user).email);
+      const storedUser = await AsyncStorage.getItem("loggedInUser");
+      if (storedUser) {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        setUserEmail(parsedUser.email);
+      }
 
       const storedRooms = await AsyncStorage.getItem("roomsData");
       if (storedRooms) {
@@ -34,7 +39,7 @@ export default function MenuScreen({ navigation, route }) {
       }
     };
     fetchUserAndRooms();
-  }, [route.params?.selectedYear]); // ✅ Re-run when year changes
+  }, [route.params?.selectedYear]);
 
   const handleRent = async () => {
     const updatedRooms = rooms.map((room) => {
@@ -89,7 +94,7 @@ export default function MenuScreen({ navigation, route }) {
       <View style={styles.header}>
         <Image source={require("../assets/Logo.png")} style={styles.logo} />
         <Text style={styles.headerTitle}>
-          Rooms - {selectedYear}({(selectedYear + 1).toString().slice(-2)})
+          Rooms - {selectedYear} ({(selectedYear + 1).toString().slice(-2)})
         </Text>
       </View>
 
@@ -135,7 +140,7 @@ export default function MenuScreen({ navigation, route }) {
         </Modal>
       )}
 
-      <BottomNav navigation={navigation} />
+      <BottomNav user={user} />
     </SafeAreaView>
   );
 }
@@ -159,8 +164,8 @@ const styles = StyleSheet.create({
   roomName: { fontSize: 16, fontWeight: "bold" },
   roomPrice: { fontSize: 14, color: "#555" },
   available: { color: "green", fontStyle: "italic", marginTop: 5 },
-  unavailable: { color: "green", fontStyle: "italic", marginTop: 5 },
-  userRented: { color: "green", fontStyle: "italic", marginTop: 5 },
+  unavailable: { color: "red", fontStyle: "italic", marginTop: 5 },
+  userRented: { color: "blue", fontStyle: "italic", marginTop: 5 },
   moreButton: {
     marginTop: 10,
     backgroundColor: "#000",

@@ -69,7 +69,7 @@ export default function SignupScreen({ navigation }) {
       <View style={styles.footer}>
         <Text style={styles.footerText}>Already have an account?</Text>
         <TouchableOpacity onPress={() => navigation.navigate("Login")}>
-          <Text style={styles.footerLink}>Sign In</Text>
+          <Text style={styles.footerLink}>Log In</Text>
         </TouchableOpacity>
       </View>
 
