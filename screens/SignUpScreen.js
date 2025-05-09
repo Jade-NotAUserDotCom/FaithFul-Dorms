@@ -38,7 +38,7 @@ export default function SignupScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Image source={require("../assets/Logo.png")} style={styles.logo} />
+      <Image source={require("../assets/Logo.jpg")} style={styles.logo} />
       <Text style={styles.title}>Sign Up</Text>
 
       <TextInput

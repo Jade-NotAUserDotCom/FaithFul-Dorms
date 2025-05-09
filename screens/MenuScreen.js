@@ -58,6 +58,20 @@ export default function MenuScreen({ navigation, route }) {
     return rooms.some((room) => room.rented[selectedYear] === userEmail);
   };
 
+  const handleCancelRent = async () => {
+    const updatedRooms = rooms.map((room) => {
+      if (room.id === selectedRoom.id) {
+        const updatedRented = { ...room.rented };
+        delete updatedRented[selectedYear];
+        return { ...room, rented: updatedRented };
+      }
+      return room;
+    });
+    setRooms(updatedRooms);
+    await AsyncStorage.setItem("roomsData", JSON.stringify(updatedRooms));
+    setModalVisible(false);
+  };
+
   const renderRoom = ({ item }) => {
     const rentedEmail = item.rented[selectedYear];
     let statusText = "Available";
@@ -92,9 +106,9 @@ export default function MenuScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
-        <Image source={require("../assets/Logo.png")} style={styles.logo} />
+        <Image source={require("../assets/Logo.jpg")} style={styles.logo} />
         <Text style={styles.headerTitle}>
-          Rooms - {selectedYear} ({(selectedYear + 1).toString().slice(-2)})
+          Rooms ({selectedYear}–{selectedYear + 1})
         </Text>
       </View>
 
@@ -109,32 +123,84 @@ export default function MenuScreen({ navigation, route }) {
         <Modal animationType="slide" transparent={true} visible={modalVisible}>
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
+              <Image
+                source={{ uri: selectedRoom.image }}
+                style={{
+                  width: "100%",
+                  height: 180,
+                  borderRadius: 10,
+                  marginBottom: 15,
+                }}
+              />
               <Text style={styles.modalTitle}>{selectedRoom.name}</Text>
-              <Text style={styles.modalDetail}>${selectedRoom.price}.00</Text>
-              <Text style={styles.modalDetail}>{selectedRoom.details}</Text>
 
               {selectedRoom.rented[selectedYear] === userEmail ? (
-                <Text style={styles.userRented}>
-                  You have already rented this room
+                <Text style={styles.modalUnavailable}>
+                  You have already rented this room.
                 </Text>
               ) : selectedRoom.rented[selectedYear] ? (
-                <Text style={styles.unavailable}>This room is unavailable</Text>
-              ) : hasUserRentedAnyRoom() ? (
-                <Text style={styles.userRented}>
-                  You already rented another room
+                <Text style={styles.modalUnavailable}>
+                  This room is not available.
                 </Text>
               ) : (
-                <TouchableOpacity
-                  style={styles.rentButton}
-                  onPress={handleRent}
-                >
-                  <Text style={styles.rentButtonText}>Rent</Text>
-                </TouchableOpacity>
+                <Text style={styles.modalAvailable}>
+                  This room is available.
+                </Text>
               )}
 
-              <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Text style={{ color: "blue", marginTop: 20 }}>Close</Text>
-              </TouchableOpacity>
+              <Text style={styles.modalDetail}>{selectedRoom.details}</Text>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  marginTop: 30,
+                  alignSelf: "flex-end",
+                }}
+              >
+                <TouchableOpacity
+                  style={[
+                    styles.modalButton,
+                    { backgroundColor: "#000", marginRight: 10 },
+                  ]}
+                  onPress={() => setModalVisible(false)}
+                >
+                  <Text style={styles.modalButtonText}>Close</Text>
+                </TouchableOpacity>
+
+                {selectedRoom.rented[selectedYear] === userEmail ? (
+                  <TouchableOpacity
+                    style={[styles.modalButton, { backgroundColor: "#dc3545" }]}
+                    onPress={handleCancelRent}
+                  >
+                    <Text style={styles.modalButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                ) : selectedRoom.rented[selectedYear] ? (
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.disabledButton]}
+                    disabled={true}
+                  >
+                    <Text style={styles.modalButtonText}>
+                      This room is not available
+                    </Text>
+                  </TouchableOpacity>
+                ) : hasUserRentedAnyRoom() ? (
+                  <TouchableOpacity
+                    style={[styles.modalButton, styles.disabledButton]}
+                    disabled={true}
+                  >
+                    <Text style={styles.modalButtonText}>
+                      Already rented a room
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={[styles.modalButton, { backgroundColor: "#28a745" }]}
+                    onPress={handleRent}
+                  >
+                    <Text style={styles.modalButtonText}>Rent</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
           </View>
         </Modal>
@@ -165,7 +231,7 @@ const styles = StyleSheet.create({
   roomPrice: { fontSize: 14, color: "#555" },
   available: { color: "green", fontStyle: "italic", marginTop: 5 },
   unavailable: { color: "red", fontStyle: "italic", marginTop: 5 },
-  userRented: { color: "blue", fontStyle: "italic", marginTop: 5 },
+  userRented: { color: "red", fontStyle: "italic", marginTop: 5 },
   moreButton: {
     marginTop: 10,
     backgroundColor: "#000",
@@ -184,15 +250,22 @@ const styles = StyleSheet.create({
     margin: 20,
     padding: 30,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: "flex-start",
   },
   modalTitle: { fontSize: 20, fontWeight: "bold", marginBottom: 10 },
-  modalDetail: { fontSize: 16, marginBottom: 10 },
-  rentButton: {
-    marginTop: 20,
-    backgroundColor: "#28a745",
-    padding: 10,
+  modalDetail: { fontSize: 16 },
+  modalAvailable: { color: "green", fontStyle: "italic", marginBottom: 10 },
+  modalUnavailable: { color: "red", fontStyle: "italic", marginBottom: 10 },
+  modalButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
     borderRadius: 5,
   },
-  rentButtonText: { color: "#fff" },
+  modalButtonText: {
+    color: "#fff",
+    fontWeight: "bold",
+  },
+  disabledButton: {
+    backgroundColor: "#888",
+  },
 });

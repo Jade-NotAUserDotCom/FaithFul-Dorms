@@ -17,6 +17,7 @@ import { rooms } from "../data/rooms";
 
 export default function ProfileScreen({ route, navigation }) {
   const { user } = route.params || {};
+  const [userData, setUserData] = useState(user);
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState("");
   const [currentInput, setCurrentInput] = useState("");
@@ -47,7 +48,9 @@ export default function ProfileScreen({ route, navigation }) {
     const storedAccounts = await AsyncStorage.getItem("sampleAccounts");
     let accounts = storedAccounts ? JSON.parse(storedAccounts) : sampleAccounts;
 
-    const accountIndex = accounts.findIndex((acc) => acc.email === user.email);
+    const accountIndex = accounts.findIndex(
+      (acc) => acc.email === userData.email
+    );
     if (accountIndex === -1) return;
 
     const field = modalType === "name" ? "name" : "password";
@@ -62,6 +65,7 @@ export default function ProfileScreen({ route, navigation }) {
       "loggedInUser",
       JSON.stringify(accounts[accountIndex])
     );
+    setUserData(accounts[accountIndex]); // Update state to reflect new info
 
     closeModal();
     Alert.alert(
@@ -71,18 +75,18 @@ export default function ProfileScreen({ route, navigation }) {
   };
 
   const deleteAccount = async () => {
-    // Remove user from accounts
     const storedAccounts = await AsyncStorage.getItem("sampleAccounts");
     let accounts = storedAccounts ? JSON.parse(storedAccounts) : sampleAccounts;
-    accounts = accounts.filter((acc) => acc.email !== user.email);
+    accounts = accounts.filter((acc) => acc.email !== userData.email);
     await AsyncStorage.setItem("sampleAccounts", JSON.stringify(accounts));
 
-    // Remove user's rentals
     const storedRooms = await AsyncStorage.getItem("roomsData");
     let updatedRooms = storedRooms ? JSON.parse(storedRooms) : rooms;
     updatedRooms = updatedRooms.map((room) => {
       const updatedRented = Object.fromEntries(
-        Object.entries(room.rented).filter(([_, email]) => email !== user.email)
+        Object.entries(room.rented).filter(
+          ([_, email]) => email !== userData.email
+        )
       );
       return { ...room, rented: updatedRented };
     });
@@ -121,12 +125,14 @@ export default function ProfileScreen({ route, navigation }) {
               style={styles.input}
               value={currentInput}
               onChangeText={setCurrentInput}
+              secureTextEntry={modalType === "password"}
             />
             <TextInput
               placeholder={`New ${modalType === "name" ? "Name" : "Password"}`}
               style={styles.input}
               value={newInput}
               onChangeText={setNewInput}
+              secureTextEntry={modalType === "password"}
             />
           </>
         ) : (
@@ -167,7 +173,7 @@ export default function ProfileScreen({ route, navigation }) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
-        <Image source={require("../assets/Logo.png")} style={styles.logo} />
+        <Image source={require("../assets/Logo.jpg")} style={styles.logo} />
         <Text style={styles.headerTitle}>Profile</Text>
       </View>
 
@@ -176,7 +182,9 @@ export default function ProfileScreen({ route, navigation }) {
           source={require("../assets/Profile.png")}
           style={styles.profileImage}
         />
-        <Text style={styles.userName}>{user ? user.name : "Guest"}</Text>
+        <Text style={styles.userName}>
+          {userData ? userData.name : "Guest"}
+        </Text>
 
         <TouchableOpacity
           style={styles.menuItem}
@@ -208,7 +216,7 @@ export default function ProfileScreen({ route, navigation }) {
         <View style={styles.modalBackground}>{renderModalContent()}</View>
       </Modal>
 
-      <BottomNav user={user} />
+      <BottomNav user={userData} />
     </SafeAreaView>
   );
 }

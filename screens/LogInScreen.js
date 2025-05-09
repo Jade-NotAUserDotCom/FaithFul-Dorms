@@ -33,7 +33,7 @@ export default function LoginScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Image source={require("../assets/Logo.png")} style={styles.logo} />
+        <Image source={require("../assets/Logo.jpg")} style={styles.logo} />
         <Text style={styles.title}>Log In</Text>
       </View>
 

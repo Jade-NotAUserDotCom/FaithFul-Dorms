@@ -44,7 +44,7 @@ export default function CalendarScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
-        <Image source={require("../assets/Logo.png")} style={styles.logo} />
+        <Image source={require("../assets/Logo.jpg")} style={styles.logo} />
         <Text style={styles.headerTitle}>Calendar</Text>
       </View>
 
