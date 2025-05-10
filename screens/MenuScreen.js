@@ -39,11 +39,14 @@ export default function MenuScreen({ navigation, route }) {
         setUserEmail(parsedUser.email);
       }
 
+      // Clear old rooms data if it exists
+      await AsyncStorage.removeItem("roomsData"); // Remove old rooms data
+
       const storedRooms = await AsyncStorage.getItem("roomsData");
       if (storedRooms) {
         setRooms(JSON.parse(storedRooms));
       } else {
-        await AsyncStorage.setItem("roomsData", JSON.stringify(roomsData));
+        await AsyncStorage.setItem("roomsData", JSON.stringify(roomsData)); // Update with your actual rooms data
         setRooms(roomsData);
       }
     };
