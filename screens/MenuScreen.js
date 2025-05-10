@@ -1,3 +1,4 @@
+// screens/MenuScreen.js
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -12,6 +13,14 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { rooms as roomsData } from "../data/rooms";
 import BottomNav from "../components/BottomNav";
+
+const getImageSource = (imageName) => {
+  if (imageName === "DormPic.jpeg") {
+    // Ensure the case matches the filename exactly
+    return require("../assets/Dormpic.jpeg"); // Correct image path
+  }
+  return null;
+};
 
 export default function MenuScreen({ navigation, route }) {
   const selectedYear = route.params?.selectedYear || 2025;
@@ -124,7 +133,7 @@ export default function MenuScreen({ navigation, route }) {
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
               <Image
-                source={{ uri: selectedRoom.image }}
+                source={getImageSource(selectedRoom.image)}
                 style={{
                   width: "100%",
                   height: 180,
@@ -132,6 +141,7 @@ export default function MenuScreen({ navigation, route }) {
                   marginBottom: 15,
                 }}
               />
+
               <Text style={styles.modalTitle}>{selectedRoom.name}</Text>
 
               {selectedRoom.rented[selectedYear] === userEmail ? (
